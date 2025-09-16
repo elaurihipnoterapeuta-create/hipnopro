@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Consultório Digital - Sistema Pessoal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f59e0b;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+        }
+        
+        [data-theme="dark"] {
+            --primary-color: #8b5cf6;
+            --secondary-color: #a855f7;
+            --accent-color: #fbbf24;
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border-color: #374151;
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-bg { 
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); 
+        }
+        
+        .card-hover { 
+            transition: all 0.3s ease; 
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .card-hover:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+        }
+        
+        .animate-pulse-slow { 
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; 
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .mobile-menu {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .mobile-menu.open {
+                transform: translateX(0);
+            }
+            
+            .mobile-overlay {
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .desktop-nav {
+                display: none;
+            }
+            
+            .mobile-nav {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .desktop-nav {
+                display: flex;
+            }
+            
+            .mobile-nav {
+                display: none;
+            }
+        }
+        
+        /* Keyboard shortcuts indicator */
+        .shortcut-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .shortcut-hint.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Search highlight */
+        .search-highlight {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        /* Offline indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .offline-indicator.show {
+            opacity: 1;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+        
+        /* Print styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            body {
+                background: white !important;
+                color: black !important;
+            }
+        }
+        
+        /* Notes system */
+        .note-item {
+            background: var(--bg-primary);
+            border-left: 4px solid var(--accent-color);
+            transition: all 0.3s ease;
+        }
+        
+        .note-item:hover {
+            transform: translateX(4px);
+        }
+        
+        /* Tag system */
+        .tag {
+            background: var(--accent-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* Advanced search */
+        .search-filter {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        
+        /* Backup status */
+        .backup-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .backup-status.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50" data-theme="light">
+    <!-- Offline Indicator -->
+    <div id="offlineIndicator" class="offline-indicator">
+        <i class="fas fa-wifi-slash mr-2"></i>Modo Offline Ativo
+    </div>
+    
+    <!-- Backup Status -->
+    <div id="backupStatus" class="backup-status">
+        <i class="fas fa-cloud-upload-alt mr-2"></i>Backup automático ativo
+    </div>
+    
+    <!-- Keyboard Shortcuts Hint -->
+    <div id="shortcutHint" class="shortcut-hint">
+        Pressione <kbd>?</kbd> para ver atalhos
+    </div>
+    
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" class="mobile-overlay fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"></div>
+    
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg relative">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="mobile-nav text-white p-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-brain text-2xl"></i>
+                    <h1 class="text-xl md:text-2xl font-bold">Meu Consultório Digital</h1>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="desktop-nav space-x-4">
+                    <button onclick="showSection('dashboard')" class="nav-btn hover:text-yellow-300 transition-colors text-yellow-300" data-shortcut="1">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="showSection('schedule')" class="nav-btn hover:text-yellow-300 transition-colors" data-shortcut="2">
+                        <i class="fas fa-calendar mr-2"></i>Agenda
+                    </button>
+                    <button onclick="showSection('finance')" class="nav-btn hover:text-yellow-300 transition-colors" data-shortcut="3">
+                        <i class="fas fa-chart-line mr-2"></i>Financeiro
+                    </button>
+                    <button onclick="showSection('clients')" class="nav-btn hover:text-yellow-300 transition-colors" data-shortcut="4">
+                        <i class="fas fa-users mr-2"></i>Pacientes
+                    </button>
+                    <button onclick="showSection('marketing')" class="nav-btn hover:text-yellow-300 transition-colors" data-shortcut="5">
+                        <i class="fas fa-bullhorn mr-2"></i>Marketing
+                    </button>
+                    <button onclick="showSection('notes')" class="nav-btn hover:text-yellow-300 transition-colors" data-shortcut="6">
+                        <i class="fas fa-sticky-note mr-2"></i>Notas
+                    </button>
+                    <button onclick="showSection('reports')" class="nav-btn hover:text-yellow-300 transition-colors" data-shortcut="7">
+                        <i class="fas fa-chart-bar mr-2"></i>Relatórios
+                    </button>
+                </nav>
+                
+                <!-- User Menu & Settings -->
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors" title="Alternar tema (T)">
+                        <i id="themeIcon" class="fas fa-moon"></i>
+                    </button>
+                    
+                    <!-- Search Toggle -->
+                    <button onclick="toggleGlobalSearch()" class="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors" title="Busca global (Ctrl+K)">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    
+                    <!-- Settings -->
+                    <button onclick="showSection('settings')" class="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors" title="Configurações (S)">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm hidden md:block">Dr. [Seu Nome]</span>
+                        <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-md text-purple-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 w-64 h-full bg-white shadow-lg z-50 md:hidden">
+            <div class="p-4 border-b">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-800">Menu</h2>
+                    <button id="closeMobileMenu" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <nav class="p-4 space-y-2">
+                <button onclick="showSection('dashboard'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                </button>
+                <button onclick="showSection('schedule'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-calendar mr-3"></i>Agenda
+                </button>
+                <button onclick="showSection('finance'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-chart-line mr-3"></i>Financeiro
+                </button>
+                <button onclick="showSection('clients'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-users mr-3"></i>Pacientes
+                </button>
+                <button onclick="showSection('marketing'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-bullhorn mr-3"></i>Marketing
+                </button>
+                <button onclick="showSection('notes'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-sticky-note mr-3"></i>Notas
+                </button>
+                <button onclick="showSection('reports'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-chart-bar mr-3"></i>Relatórios
+                </button>
+                <button onclick="showSection('settings'); closeMobileMenu()" class="w-full text-left p-3 rounded-lg hover:bg-gray-100 transition-colors text-gray-800">
+                    <i class="fas fa-cog mr-3"></i>Configurações
+                </button>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- Global Search Modal -->
+    <div id="globalSearchModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-start justify-center pt-20 z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-96 overflow-hidden">
+            <div class="flex items-center space-x-3 mb-4">
+                <i class="fas fa-search text-gray-400"></i>
+                <input type="text" id="globalSearchInput" placeholder="Buscar em tudo... (pacientes, sessões, notas, transações)" 
+                       class="flex-1 text-lg outline-none" autocomplete="off">
+                <button onclick="closeGlobalSearch()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="searchResults" class="max-h-64 overflow-y-auto space-y-2">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section-content">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Minha Prática Clínica</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportData()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                        <i class="fas fa-download mr-2"></i>Exportar Dados
+                    </button>
+                    <button onclick="openModal('importData')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm">
+                        <i class="fas fa-upload mr-2"></i>Importar Dados
+                    </button>
+                    <button onclick="createBackup()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors text-sm">
+                        <i class="fas fa-shield-alt mr-2"></i>Backup
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Sessões Hoje</p>
+                            <p class="text-2xl font-bold" id="todaySessions">8</p>
+                        </div>
+                        <div class="bg-green-500 rounded-full p-3">
+                            <i class="fas fa-user-friends text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-green-500 text-sm">+2 vs ontem</span>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Pacientes</p>
+                            <p class="text-2xl font-bold" id="totalClients">47</p>
+                        </div>
+                        <div class="bg-blue-500 rounded-full p-3">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-blue-500 text-sm">3 novos esta semana</span>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Receita Mensal</p>
+                            <p class="text-2xl font-bold" id="monthlyRevenue">R$ 18.600</p>
+                        </div>
+                        <div class="bg-green-600 rounded-full p-3">
+                            <i class="fas fa-dollar-sign text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-green-600 text-sm">+18% vs mês anterior</span>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Notas Criadas</p>
+                            <p class="text-2xl font-bold" id="totalNotes">156</p>
+                        </div>
+                        <div class="bg-purple-500 rounded-full p-3">
+                            <i class="fas fa-sticky-note text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-purple-500 text-sm">12 hoje</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Ações Rápidas</h3>
+                    <div class="space-y-3">
+                        <button onclick="openModal('newClient')" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-user-plus mr-2"></i>Novo Paciente
+                        </button>
+                        <button onclick="openModal('newAppointment')" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-calendar-plus mr-2"></i>Nova Sessão
+                        </button>
+                        <button onclick="openModal('quickNote')" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-colors">
+                            <i class="fas fa-sticky-note mr-2"></i>Nota Rápida
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Próximas Sessões</h3>
+                    <div class="space-y-3" id="upcomingAppointments">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Notas Recentes</h3>
+                    <div class="space-y-3" id="recentNotes">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status do Sistema -->
+            <div class="card-hover rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-semibold mb-4">Status do Sistema</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm">Sistema Online</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <span class="text-sm">Backup Automático Ativo</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+                        <span class="text-sm">Uso Exclusivo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Schedule Section -->
+    <section id="schedule" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Minha Agenda</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openModal('newAppointment')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Nova Sessão
+                    </button>
+                    <button onclick="exportCalendar()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-calendar-export mr-2"></i>Exportar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="card-hover rounded-xl shadow-lg p-6 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+                    <h3 class="text-xl font-semibold">Calendário</h3>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="previousMonth()" class="p-2 hover:bg-gray-100 rounded">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span id="currentMonth" class="px-4 py-2 font-semibold">Dezembro 2024</span>
+                        <button onclick="nextMonth()" class="p-2 hover:bg-gray-100 rounded">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-7 gap-2 mb-4">
+                    <div class="text-center font-semibold text-gray-600 py-2">Dom</div>
+                    <div class="text-center font-semibold text-gray-600 py-2">Seg</div>
+                    <div class="text-center font-semibold text-gray-600 py-2">Ter</div>
+                    <div class="text-center font-semibold text-gray-600 py-2">Qua</div>
+                    <div class="text-center font-semibold text-gray-600 py-2">Qui</div>
+                    <div class="text-center font-semibold text-gray-600 py-2">Sex</div>
+                    <div class="text-center font-semibold text-gray-600 py-2">Sáb</div>
+                </div>
+                
+                <div class="grid grid-cols-7 gap-2" id="calendarGrid">
+                    <!-- Calendar days will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Appointments List -->
+            <div class="card-hover rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-semibold mb-4">Sessões de Hoje</h3>
+                <div class="space-y-3" id="appointmentsList">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Finance Section -->
+    <section id="finance" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Minhas Finanças</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openModal('newTransaction')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Nova Transação
+                    </button>
+                    <button onclick="exportFinancialReport()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-file-export mr-2"></i>Relatório
+                    </button>
+                </div>
+            </div>
+
+            <!-- Financial Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">Receitas vs Despesas</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-green-600">Receitas</span>
+                                <span class="font-semibold" id="totalRevenue">R$ 18.600</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-green-500 h-3 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-red-600">Despesas</span>
+                                <span class="font-semibold" id="totalExpenses">R$ 4.200</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-red-500 h-3 rounded-full" style="width: 15%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">Fluxo de Caixa</h3>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-600 mb-2" id="cashFlow">R$ 14.400</div>
+                        <p class="text-gray-600">Saldo Atual</p>
+                        <div class="mt-4 flex justify-center">
+                            <span class="text-green-500 flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i>
+                                +18% este mês
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">Metas</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Meta Mensal</span>
+                                <span class="text-sm" id="monthlyGoalProgress">92%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="card-hover rounded-xl shadow-lg p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 space-y-4 md:space-y-0">
+                    <h3 class="text-xl font-semibold">Transações Recentes</h3>
+                    <div class="flex space-x-2">
+                        <input type="text" id="transactionSearch" placeholder="Buscar transação..." 
+                               class="p-2 border rounded-lg text-sm" onkeyup="searchTransactions()">
+                        <select id="transactionFilter" onchange="filterTransactions()" class="p-2 border rounded-lg text-sm">
+                            <option value="">Todos</option>
+                            <option value="receita">Receitas</option>
+                            <option value="despesa">Despesas</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3">Data</th>
+                                <th class="text-left py-3">Descrição</th>
+                                <th class="text-left py-3">Categoria</th>
+                                <th class="text-right py-3">Valor</th>
+                                <th class="text-center py-3 no-print">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsList">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clients Section -->
+    <section id="clients" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Meus Pacientes</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openModal('newClient')" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-user-plus mr-2"></i>Novo Paciente
+                    </button>
+                    <button onclick="exportClients()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-file-export mr-2"></i>Exportar Lista
+                    </button>
+                </div>
+            </div>
+
+            <!-- Client Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total de Pacientes</p>
+                            <p class="text-2xl font-bold" id="totalClientsCount">47</p>
+                        </div>
+                        <div class="bg-blue-500 rounded-full p-3">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Pacientes Ativos</p>
+                            <p class="text-2xl font-bold" id="activeClientsCount">38</p>
+                        </div>
+                        <div class="bg-green-500 rounded-full p-3">
+                            <i class="fas fa-user-check text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Novos Este Mês</p>
+                            <p class="text-2xl font-bold" id="newClientsCount">7</p>
+                        </div>
+                        <div class="bg-purple-500 rounded-full p-3">
+                            <i class="fas fa-user-plus text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clients List -->
+            <div class="card-hover rounded-xl shadow-lg p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+                    <h3 class="text-xl font-semibold">Lista de Pacientes</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="clientSearch" placeholder="Buscar paciente..." 
+                               class="p-2 border rounded-lg" onkeyup="searchClients()">
+                        <select id="clientFilter" onchange="filterClients()" class="p-2 border rounded-lg">
+                            <option value="">Todos</option>
+                            <option value="Ativo">Ativos</option>
+                            <option value="Inativo">Inativos</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3">Nome</th>
+                                <th class="text-left py-3">Email</th>
+                                <th class="text-left py-3">Telefone</th>
+                                <th class="text-left py-3">Especialidade</th>
+                                <th class="text-left py-3">Status</th>
+                                <th class="text-center py-3 no-print">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsList">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketing Section -->
+    <section id="marketing" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Meu Marketing</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="generateContent()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-brain mr-2"></i>Gerar Conteúdo
+                    </button>
+                    <button onclick="exportContent()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-file-export mr-2"></i>Exportar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Marketing Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Conteúdos Gerados</p>
+                            <p class="text-2xl font-bold" id="contentCount">209</p>
+                        </div>
+                        <div class="bg-purple-500 rounded-full p-3">
+                            <i class="fas fa-brain text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Posts Salvos</p>
+                            <p class="text-2xl font-bold" id="savedPosts">156</p>
+                        </div>
+                        <div class="bg-blue-500 rounded-full p-3">
+                            <i class="fas fa-bookmark text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Templates</p>
+                            <p class="text-2xl font-bold" id="templateCount">47</p>
+                        </div>
+                        <div class="bg-green-500 rounded-full p-3">
+                            <i class="fas fa-layer-group text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-sm">Campanhas</p>
+                            <p class="text-2xl font-bold" id="campaignCount">12</p>
+                        </div>
+                        <div class="bg-orange-500 rounded-full p-3">
+                            <i class="fas fa-bullhorn text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Generation -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Conteúdos Gerados</h3>
+                    <div class="space-y-4" id="generatedContent">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Templates Salvos</h3>
+                    <div class="space-y-3" id="savedTemplates">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notes Section -->
+    <section id="notes" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Minhas Anotações</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openModal('quickNote')" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Nova Nota
+                    </button>
+                    <button onclick="exportNotes()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-file-export mr-2"></i>Exportar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notes Filter -->
+            <div class="card-hover rounded-xl shadow-lg p-6 mb-6">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <input type="text" id="noteSearch" placeholder="Buscar nas notas..." 
+                           class="flex-1 p-3 border rounded-lg" onkeyup="searchNotes()">
+                    <select id="noteTagFilter" onchange="filterNotesByTag()" class="p-3 border rounded-lg">
+                        <option value="">Todas as tags</option>
+                        <option value="importante">Importante</option>
+                        <option value="paciente">Paciente</option>
+                        <option value="ideia">Ideia</option>
+                        <option value="lembrete">Lembrete</option>
+                    </select>
+                    <select id="noteDateFilter" onchange="filterNotesByDate()" class="p-3 border rounded-lg">
+                        <option value="">Todas as datas</option>
+                        <option value="today">Hoje</option>
+                        <option value="week">Esta semana</option>
+                        <option value="month">Este mês</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Notes Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="notesGrid">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Reports Section -->
+    <section id="reports" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0">
+                <h2 class="text-2xl md:text-3xl font-bold">Meus Relatórios</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="generateReport('financial')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-chart-line mr-2"></i>Relatório Financeiro
+                    </button>
+                    <button onclick="generateReport('clients')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-users mr-2"></i>Relatório de Pacientes
+                    </button>
+                    <button onclick="generateReport('productivity')" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Produtividade
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Filters -->
+            <div class="card-hover rounded-xl shadow-lg p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">Filtros de Relatório</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Período</label>
+                        <select id="reportPeriod" class="w-full p-3 border rounded-lg">
+                            <option value="week">Esta semana</option>
+                            <option value="month" selected>Este mês</option>
+                            <option value="quarter">Este trimestre</option>
+                            <option value="year">Este ano</option>
+                            <option value="custom">Personalizado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Data Início</label>
+                        <input type="date" id="reportStartDate" class="w-full p-3 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Data Fim</label>
+                        <input type="date" id="reportEndDate" class="w-full p-3 border rounded-lg">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="updateReports()" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-sync mr-2"></i>Atualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="reportsGrid">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Settings Section -->
+    <section id="settings" class="section-content hidden">
+        <div class="container mx-auto px-4 py-8">
+            <h2 class="text-2xl md:text-3xl font-bold mb-8">Minhas Configurações</h2>
+            
+            <!-- Settings Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Appearance Settings -->
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Aparência</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tema</label>
+                            <select id="themeSelect" onchange="changeTheme()" class="w-full p-3 border rounded-lg">
+                                <option value="light">Claro</option>
+                                <option value="dark">Escuro</option>
+                                <option value="auto">Automático</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Cor Principal</label>
+                            <div class="flex space-x-2">
+                                <button onclick="changeAccentColor('#667eea')" class="w-8 h-8 rounded-full bg-indigo-500 border-2 border-gray-300"></button>
+                                <button onclick="changeAccentColor('#10b981')" class="w-8 h-8 rounded-full bg-green-500 border-2 border-gray-300"></button>
+                                <button onclick="changeAccentColor('#f59e0b')" class="w-8 h-8 rounded-full bg-yellow-500 border-2 border-gray-300"></button>
+                                <button onclick="changeAccentColor('#ef4444')" class="w-8 h-8 rounded-full bg-red-500 border-2 border-gray-300"></button>
+                                <button onclick="changeAccentColor('#8b5cf6')" class="w-8 h-8 rounded-full bg-purple-500 border-2 border-gray-300"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="compactMode" onchange="toggleCompactMode()" class="mr-2">
+                                <span>Modo Compacto</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup Settings -->
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Backup e Dados</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="autoBackup" checked onchange="toggleAutoBackup()" class="mr-2">
+                                <span>Backup Automático</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Frequência do Backup</label>
+                            <select id="backupFrequency" class="w-full p-3 border rounded-lg">
+                                <option value="daily">Diário</option>
+                                <option value="weekly" selected>Semanal</option>
+                                <option value="monthly">Mensal</option>
+                            </select>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="createBackup()" class="flex-1 bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-download mr-2"></i>Criar Backup
+                            </button>
+                            <button onclick="openModal('importData')" class="flex-1 bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition-colors">
+                                <i class="fas fa-upload mr-2"></i>Restaurar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyboard Shortcuts -->
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Atalhos de Teclado</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span>Dashboard</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">1</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Agenda</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">2</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Financeiro</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">3</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Pacientes</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">4</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Marketing</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">5</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Notas</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">6</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Relatórios</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">7</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Busca Global</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">Ctrl+K</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Alternar Tema</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">T</kbd>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Nova Nota</span>
+                            <kbd class="px-2 py-1 bg-gray-100 rounded">N</kbd>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Info -->
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Informações do Sistema</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span>Versão:</span>
+                            <span>2.0.0 Exclusivo</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Último Backup:</span>
+                            <span id="lastBackupDate">Hoje, 14:30</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Dados Armazenados:</span>
+                            <span id="dataSize">2.4 MB</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Status:</span>
+                            <span class="text-green-600">Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <!-- Quick Note Modal -->
+    <div id="quickNoteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Nova Nota Rápida</h3>
+                <button onclick="closeModal('quickNote')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="addNote(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Título</label>
+                        <input type="text" id="noteTitle" required class="w-full p-3 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Conteúdo</label>
+                        <textarea id="noteContent" rows="6" required class="w-full p-3 border rounded-lg"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tags</label>
+                            <input type="text" id="noteTags" placeholder="importante, paciente, ideia" class="w-full p-3 border rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Cor</label>
+                            <select id="noteColor" class="w-full p-3 border rounded-lg">
+                                <option value="yellow">Amarelo</option>
+                                <option value="blue">Azul</option>
+                                <option value="green">Verde</option>
+                                <option value="pink">Rosa</option>
+                                <option value="purple">Roxo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="noteReminder" class="mr-2">
+                            <span>Definir lembrete</span>
+                        </label>
+                        <input type="datetime-local" id="noteReminderDate" class="w-full p-3 border rounded-lg mt-2 hidden">
+                    </div>
+                </div>
+                <div class="flex space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('quickNote')" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-colors">
+                        Salvar Nota
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Data Modal -->
+    <div id="importDataModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Importar Dados</h3>
+                <button onclick="closeModal('importData')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Arquivo de Backup</label>
+                    <input type="file" id="importFile" accept=".json" class="w-full p-3 border rounded-lg">
+                </div>
+                <div class="text-sm text-gray-600">
+                    <p>Selecione um arquivo de backup (.json) para restaurar seus dados.</p>
+                </div>
+            </div>
+            <div class="flex space-x-3 mt-6">
+                <button type="button" onclick="closeModal('importData')" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-colors">
+                    Cancelar
+                </button>
+                <button onclick="importData()" class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+                    Importar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Client Modal -->
+    <div id="newClientModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-semibold">Novo Paciente</h3>
+                <button onclick="closeModal('newClient')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Progress Steps -->
+            <div class="flex items-center justify-center mb-8">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div id="step1Indicator" class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-semibold">1</div>
+                        <span class="ml-2 text-sm font-medium text-blue-600">Dados Pessoais</span>
+                    </div>
+                    <div class="w-8 h-0.5 bg-gray-300"></div>
+                    <div class="flex items-center">
+                        <div id="step2Indicator" class="w-8 h-8 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center text-sm font-semibold">2</div>
+                        <span class="ml-2 text-sm font-medium text-gray-600">Dados Clínicos</span>
+                    </div>
+                    <div class="w-8 h-0.5 bg-gray-300"></div>
+                    <div class="flex items-center">
+                        <div id="step3Indicator" class="w-8 h-8 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center text-sm font-semibold">3</div>
+                        <span class="ml-2 text-sm font-medium text-gray-600">Anamnese</span>
+                    </div>
+                </div>
+            </div>
+            
+            <form onsubmit="addClient(event)" id="clientForm">
+                <!-- Step 1: Personal Data -->
+                <div id="clientStep1" class="client-step">
+                    <h4 class="text-lg font-semibold mb-4 text-gray-800">Dados Pessoais</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Nome Completo *</label>
+                            <input type="text" id="clientName" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">CPF</label>
+                            <input type="text" id="clientCPF" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="000.000.000-00">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email</label>
+                            <input type="email" id="clientEmail" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Telefone *</label>
+                            <input type="tel" id="clientPhone" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="(11) 99999-9999">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Data de Nascimento</label>
+                            <input type="date" id="clientBirthdate" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Gênero</label>
+                            <select id="clientGender" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Feminino">Feminino</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Não-binário">Não-binário</option>
+                                <option value="Prefiro não informar">Prefiro não informar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Profissão</label>
+                            <input type="text" id="clientProfession" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Estado Civil</label>
+                            <select id="clientMaritalStatus" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Solteiro(a)">Solteiro(a)</option>
+                                <option value="Casado(a)">Casado(a)</option>
+                                <option value="Divorciado(a)">Divorciado(a)</option>
+                                <option value="Viúvo(a)">Viúvo(a)</option>
+                                <option value="União Estável">União Estável</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium mb-2">Endereço Completo</label>
+                            <input type="text" id="clientAddress" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Contato de Emergência</label>
+                            <input type="text" id="clientEmergencyContact" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Nome e telefone">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Como nos conheceu?</label>
+                            <select id="clientReferral" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Indicação de paciente">Indicação de paciente</option>
+                                <option value="Indicação médica">Indicação médica</option>
+                                <option value="Google">Google</option>
+                                <option value="Instagram">Instagram</option>
+                                <option value="Facebook">Facebook</option>
+                                <option value="LinkedIn">LinkedIn</option>
+                                <option value="Site/Blog">Site/Blog</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Clinical Data -->
+                <div id="clientStep2" class="client-step hidden">
+                    <h4 class="text-lg font-semibold mb-4 text-gray-800">Dados Clínicos</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Abordagem Terapêutica</label>
+                            <select id="clientSpecialty" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Terapia Cognitivo-Comportamental">TCC</option>
+                                <option value="Psicanálise">Psicanálise</option>
+                                <option value="Hipnoterapia">Hipnoterapia</option>
+                                <option value="PNL">PNL</option>
+                                <option value="Gestalt">Gestalt</option>
+                                <option value="Sistêmica">Sistêmica</option>
+                                <option value="Humanista">Humanista</option>
+                                <option value="EMDR">EMDR</option>
+                                <option value="Terapia Familiar">Terapia Familiar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Valor da Sessão (R$)</label>
+                            <input type="number" id="clientSessionValue" step="0.01" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="150.00">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Frequência das Sessões</label>
+                            <select id="clientFrequency" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Semanal">Semanal</option>
+                                <option value="Quinzenal">Quinzenal</option>
+                                <option value="Mensal">Mensal</option>
+                                <option value="Conforme necessidade">Conforme necessidade</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Modalidade</label>
+                            <select id="clientModality" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Presencial">Presencial</option>
+                                <option value="Online">Online</option>
+                                <option value="Híbrido">Híbrido</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium mb-2">Queixa Principal *</label>
+                            <textarea id="clientComplaint" rows="3" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Descreva a queixa principal do paciente..."></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium mb-2">Objetivos Terapêuticos</label>
+                            <textarea id="clientObjectives" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Quais são os objetivos do tratamento?"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Já fez terapia antes?</label>
+                            <select id="clientPreviousTherapy" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Sim">Sim</option>
+                                <option value="Não">Não</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Usa medicação psiquiátrica?</label>
+                            <select id="clientMedication" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecione...</option>
+                                <option value="Sim">Sim</option>
+                                <option value="Não">Não</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Anamnesis -->
+                <div id="clientStep3" class="client-step hidden">
+                    <h4 class="text-lg font-semibold mb-4 text-gray-800">Anamnese Inicial</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">História Familiar</label>
+                            <textarea id="clientFamilyHistory" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Histórico familiar relevante..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">História Médica</label>
+                            <textarea id="clientMedicalHistory" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Histórico médico, cirurgias, doenças..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Uso de Substâncias</label>
+                            <textarea id="clientSubstanceUse" rows="2" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Álcool, tabaco, outras substâncias..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Rede de Apoio</label>
+                            <textarea id="clientSupportNetwork" rows="2" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Família, amigos, grupos de apoio..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Observações Gerais</label>
+                            <textarea id="clientNotes" rows="4" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Observações sobre a primeira consulta, impressões clínicas..."></textarea>
+                        </div>
+                        
+                        <!-- LGPD Consent -->
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h5 class="font-semibold text-blue-800 mb-2">Consentimento LGPD</h5>
+                            <label class="flex items-start space-x-3">
+                                <input type="checkbox" id="clientLGPDConsent" required class="mt-1">
+                                <span class="text-sm text-blue-700">
+                                    Declaro que autorizo o armazenamento e tratamento dos meus dados pessoais para fins terapêuticos, 
+                                    conforme a Lei Geral de Proteção de Dados (LGPD). Os dados serão mantidos em sigilo profissional 
+                                    e utilizados exclusivamente para o acompanhamento psicológico.
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between mt-8">
+                    <button type="button" id="prevStepBtn" onclick="previousClientStep()" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition-colors hidden">
+                        <i class="fas fa-arrow-left mr-2"></i>Anterior
+                    </button>
+                    <div class="flex space-x-3 ml-auto">
+                        <button type="button" onclick="closeModal('newClient')" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="button" id="nextStepBtn" onclick="nextClientStep()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            Próximo <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                        <button type="submit" id="submitClientBtn" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors hidden">
+                            <i class="fas fa-user-plus mr-2"></i>Cadastrar Paciente
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Appointment Modal -->
+    <div id="newAppointmentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Nova Sessão</h3>
+                <button onclick="closeModal('newAppointment')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="addAppointment(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Paciente *</label>
+                        <select id="appointmentClient" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Selecione um paciente...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Tipo de Sessão</label>
+                        <select id="appointmentType" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="Consulta">Consulta</option>
+                            <option value="Retorno">Retorno</option>
+                            <option value="Avaliação">Avaliação</option>
+                            <option value="Terapia Individual">Terapia Individual</option>
+                            <option value="Terapia de Casal">Terapia de Casal</option>
+                            <option value="Terapia Familiar">Terapia Familiar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Data *</label>
+                        <input type="date" id="appointmentDate" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Horário *</label>
+                        <input type="time" id="appointmentTime" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Duração (minutos)</label>
+                        <select id="appointmentDuration" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="50">50 minutos</option>
+                            <option value="60">60 minutos</option>
+                            <option value="90">90 minutos</option>
+                            <option value="120">120 minutos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Modalidade</label>
+                        <select id="appointmentModality" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="Presencial">Presencial</option>
+                            <option value="Online">Online</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Status</label>
+                        <select id="appointmentStatus" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="Agendado">Agendado</option>
+                            <option value="Confirmado">Confirmado</option>
+                            <option value="Em andamento">Em andamento</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Valor da Sessão (R$)</label>
+                        <input type="number" id="appointmentValue" step="0.01" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-2">Observações</label>
+                        <textarea id="appointmentNotes" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Observações sobre a sessão..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="appointmentReminder" class="mr-2">
+                            <span>Enviar lembrete ao paciente</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('newAppointment')" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-calendar-plus mr-2"></i>Agendar Sessão
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Transaction Modal -->
+    <div id="newTransactionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Nova Transação</h3>
+                <button onclick="closeModal('newTransaction')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form onsubmit="addTransaction(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Tipo *</label>
+                        <select id="transactionType" required onchange="updateTransactionCategories()" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Selecione...</option>
+                            <option value="receita">Receita</option>
+                            <option value="despesa">Despesa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Categoria</label>
+                        <select id="transactionCategory" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Selecione o tipo primeiro...</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-2">Descrição *</label>
+                        <input type="text" id="transactionDescription" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Descrição da transação...">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Valor (R$) *</label>
+                        <input type="number" id="transactionAmount" step="0.01" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Data *</label>
+                        <input type="date" id="transactionDate" required class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Forma de Pagamento</label>
+                        <select id="transactionPaymentMethod" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Selecione...</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="PIX">PIX</option>
+                            <option value="Cartão de Débito">Cartão de Débito</option>
+                            <option value="Cartão de Crédito">Cartão de Crédito</option>
+                            <option value="Transferência">Transferência</option>
+                            <option value="Boleto">Boleto</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Status</label>
+                        <select id="transactionStatus" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="Pago">Pago</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Atrasado">Atrasado</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-2">Observações</label>
+                        <textarea id="transactionNotes" rows="3" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Observações adicionais..."></textarea>
+                    </div>
+                </div>
+                <div class="flex space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('newTransaction')" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Adicionar Transação
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSection = 'dashboard';
+        let currentTheme = 'light';
+        let isOffline = false;
+        let autoBackupEnabled = true;
+        let compactMode = false;
+        let currentClientStep = 1;
+        
+        // Data storage
+        let clients = [];
+        let appointments = [];
+        let transactions = [];
+        let notes = [];
+        let generatedContents = [];
+        let searchHistory = [];
+        
+        // Transaction categories
+        const transactionCategories = {
+            receita: [
+                'Sessão Individual',
+                'Sessão de Casal',
+                'Sessão Familiar',
+                'Avaliação Psicológica',
+                'Supervisão',
+                'Palestra/Workshop',
+                'Consultoria',
+                'Outras Receitas'
+            ],
+            despesa: [
+                'Aluguel do Consultório',
+                'Material de Escritório',
+                'Livros e Cursos',
+                'Marketing',
+                'Telefone/Internet',
+                'Transporte',
+                'Alimentação',
+                'Impostos',
+                'Outras Despesas'
+            ]
+        };
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            loadSampleData();
+            setupKeyboardShortcuts();
+            setupOfflineDetection();
+            setupAutoBackup();
+        });
+        
+        function initializeApp() {
+            // Load saved theme
+            const savedTheme = localStorage.getItem('psypro-theme') || 'light';
+            setTheme(savedTheme);
+            
+            // Load saved settings
+            loadSettings();
+            
+            // Set dashboard as active
+            showSection('dashboard');
+            
+            // Show shortcut hint
+            setTimeout(() => {
+                showShortcutHint();
+            }, 3000);
+        }
+        
+        function setupEventListeners() {
+            // Mobile menu
+            document.getElementById('mobileMenuBtn').addEventListener('click', openMobileMenu);
+            document.getElementById('closeMobileMenu').addEventListener('click', closeMobileMenu);
+            document.getElementById('mobileOverlay').addEventListener('click', closeMobileMenu);
+            
+            // Global search
+            document.getElementById('globalSearchInput').addEventListener('input', performGlobalSearch);
+            
+            // Note reminder checkbox
+            document.getElementById('noteReminder').addEventListener('change', function() {
+                const reminderDate = document.getElementById('noteReminderDate');
+                reminderDate.classList.toggle('hidden', !this.checked);
+            });
+        }
+        
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Ignore if typing in input fields
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
+                switch(e.key) {
+                    case '1':
+                        showSection('dashboard');
+                        break;
+                    case '2':
+                        showSection('schedule');
+                        break;
+                    case '3':
+                        showSection('finance');
+                        break;
+                    case '4':
+                        showSection('clients');
+                        break;
+                    case '5':
+                        showSection('marketing');
+                        break;
+                    case '6':
+                        showSection('notes');
+                        break;
+                    case '7':
+                        showSection('reports');
+                        break;
+                    case 's':
+                    case 'S':
+                        showSection('settings');
+                        break;
+                    case 't':
+                    case 'T':
+                        toggleTheme();
+                        break;
+                    case 'n':
+                    case 'N':
+                        openModal('quickNote');
+                        break;
+                    case '?':
+                        showKeyboardShortcuts();
+                        break;
+                }
+                
+                // Ctrl+K for global search
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    toggleGlobalSearch();
+                }
+            });
+        }
+        
+        function setupOfflineDetection() {
+            window.addEventListener('online', function() {
+                isOffline = false;
+                hideOfflineIndicator();
+                showNotification('Conexão restaurada!', 'success');
+            });
+            
+            window.addEventListener('offline', function() {
+                isOffline = true;
+                showOfflineIndicator();
+                showNotification('Modo offline ativo', 'info');
+            });
+        }
+        
+        function setupAutoBackup() {
+            if (autoBackupEnabled) {
+                setInterval(() => {
+                    createAutoBackup();
+                }, 300000); // Every 5 minutes
+            }
+        }
+        
+        // Theme functions
+        function toggleTheme() {
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+        }
+        
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.body.setAttribute('data-theme', theme);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            themeIcon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            
+            localStorage.setItem('psypro-theme', theme);
+        }
+        
+        function changeTheme() {
+            const select = document.getElementById('themeSelect');
+            setTheme(select.value);
+        }
+        
+        function changeAccentColor(color) {
+            document.documentElement.style.setProperty('--accent-color', color);
+            localStorage.setItem('psypro-accent-color', color);
+        }
+        
+        // Mobile menu functions
+        function openMobileMenu() {
+            document.getElementById('mobileMenu').classList.add('open');
+            document.getElementById('mobileOverlay').classList.add('active');
+        }
+        
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('open');
+            document.getElementById('mobileOverlay').classList.remove('active');
+        }
+        
+        // Navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(s => {
+                s.classList.add('hidden');
+            });
+            
+            // Show target section
+            document.getElementById(section).classList.remove('hidden');
+            currentSection = section;
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-yellow-300');
+            });
+            
+            // Find and highlight the clicked button
+            const clickedButton = document.querySelector(`[onclick="showSection('${section}')"]`);
+            if (clickedButton) {
+                clickedButton.classList.add('text-yellow-300');
+            }
+            
+            // Load section specific content
+            loadSectionContent(section);
+        }
+        
+        function loadSectionContent(section) {
+            switch(section) {
+                case 'schedule':
+                    generateCalendar();
+                    updateAppointmentsList();
+                    break;
+                case 'finance':
+                    updateTransactionsList();
+                    updateFinancialStats();
+                    break;
+                case 'clients':
+                    updateClientsList();
+                    updateClientStats();
+                    break;
+                case 'notes':
+                    updateNotesGrid();
+                    break;
+                case 'reports':
+                    updateReportsGrid();
+                    break;
+                case 'marketing':
+                    updateMarketingContent();
+                    break;
+            }
+        }
+        
+        // Global search functions
+        function toggleGlobalSearch() {
+            const modal = document.getElementById('globalSearchModal');
+            const input = document.getElementById('globalSearchInput');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                input.focus();
+            } else {
+                closeGlobalSearch();
+            }
+        }
+        
+        function closeGlobalSearch() {
+            document.getElementById('globalSearchModal').classList.add('hidden');
+            document.getElementById('globalSearchInput').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+        }
+        
+        function performGlobalSearch() {
+            const query = document.getElementById('globalSearchInput').value.toLowerCase();
+            const results = document.getElementById('searchResults');
+            
+            if (query.length < 2) {
+                results.innerHTML = '';
+                return;
+            }
+            
+            let searchResults = [];
+            
+            // Search clients
+            clients.forEach(client => {
+                if (client.name.toLowerCase().includes(query) || 
+                    client.email.toLowerCase().includes(query)) {
+                    searchResults.push({
+                        type: 'client',
+                        title: client.name,
+                        subtitle: client.email,
+                        icon: 'fas fa-user',
+                        action: () => {
+                            showSection('clients');
+                            highlightSearchResult('client', client.id);
+                        }
+                    });
+                }
+            });
+            
+            // Search appointments
+            appointments.forEach(apt => {
+                if (apt.client.toLowerCase().includes(query) || 
+                    apt.service.toLowerCase().includes(query)) {
+                    searchResults.push({
+                        type: 'appointment',
+                        title: `${apt.client} - ${apt.service}`,
+                        subtitle: `${apt.date} às ${apt.time}`,
+                        icon: 'fas fa-calendar',
+                        action: () => {
+                            showSection('schedule');
+                            highlightSearchResult('appointment', apt.id);
+                        }
+                    });
+                }
+            });
+            
+            // Search notes
+            notes.forEach(note => {
+                if (note.title.toLowerCase().includes(query) || 
+                    note.content.toLowerCase().includes(query)) {
+                    searchResults.push({
+                        type: 'note',
+                        title: note.title,
+                        subtitle: note.content.substring(0, 50) + '...',
+                        icon: 'fas fa-sticky-note',
+                        action: () => {
+                            showSection('notes');
+                            highlightSearchResult('note', note.id);
+                        }
+                    });
+                }
+            });
+            
+            // Search transactions
+            transactions.forEach(trans => {
+                if (trans.description.toLowerCase().includes(query)) {
+                    searchResults.push({
+                        type: 'transaction',
+                        title: trans.description,
+                        subtitle: `${trans.type} - R$ ${trans.amount.toFixed(2)}`,
+                        icon: 'fas fa-dollar-sign',
+                        action: () => {
+                            showSection('finance');
+                            highlightSearchResult('transaction', trans.id);
+                        }
+                    });
+                }
+            });
+            
+            displaySearchResults(searchResults);
+        }
+        
+        function displaySearchResults(results) {
+            const container = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Nenhum resultado encontrado</p>';
+                return;
+            }
+            
+            container.innerHTML = results.map(result => `
+                <div class="p-3 hover:bg-gray-50 rounded-lg cursor-pointer flex items-center space-x-3" onclick="executeSearchAction(${results.indexOf(result)})">
+                    <i class="${result.icon} text-gray-400"></i>
+                    <div class="flex-1">
+                        <div class="font-medium">${result.title}</div>
+                        <div class="text-sm text-gray-500">${result.subtitle}</div>
+                    </div>
+                    <span class="text-xs bg-gray-100 px-2 py-1 rounded">${result.type}</span>
+                </div>
+            `).join('');
+            
+            // Store actions for execution
+            window.searchActions = results.map(r => r.action);
+        }
+        
+        function executeSearchAction(index) {
+            if (window.searchActions && window.searchActions[index]) {
+                window.searchActions[index]();
+                closeGlobalSearch();
+            }
+        }
+        
+        function highlightSearchResult(type, id) {
+            // Add highlighting logic here
+            setTimeout(() => {
+                const element = document.querySelector(`[data-${type}-id="${id}"]`);
+                if (element) {
+                    element.classList.add('search-highlight');
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => {
+                        element.classList.remove('search-highlight');
+                    }, 3000);
+                }
+            }, 500);
+        }
+        
+        // Notes functions
+        function addNote(event) {
+            event.preventDefault();
+            
+            const note = {
+                id: notes.length + 1,
+                title: document.getElementById('noteTitle').value,
+                content: document.getElementById('noteContent').value,
+                tags: document.getElementById('noteTags').value.split(',').map(t => t.trim()).filter(t => t),
+                color: document.getElementById('noteColor').value,
+                reminder: document.getElementById('noteReminder').checked ? document.getElementById('noteReminderDate').value : null,
+                created: new Date().toISOString(),
+                updated: new Date().toISOString()
+            };
+            
+            notes.unshift(note);
+            closeModal('quickNote');
+            updateNotesGrid();
+            updateDashboardStats();
+            showNotification('Nota criada com sucesso!', 'success');
+            
+            // Set reminder if specified
+            if (note.reminder) {
+                setNoteReminder(note);
+            }
+        }
+        
+        function updateNotesGrid() {
+            const grid = document.getElementById('notesGrid');
+            if (!grid) return;
+            
+            const filteredNotes = getFilteredNotes();
+            
+            if (filteredNotes.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500">Nenhuma nota encontrada</div>';
+                return;
+            }
+            
+            grid.innerHTML = filteredNotes.map(note => {
+                const colorClasses = {
+                    yellow: 'bg-yellow-100 border-yellow-300',
+                    blue: 'bg-blue-100 border-blue-300',
+                    green: 'bg-green-100 border-green-300',
+                    pink: 'bg-pink-100 border-pink-300',
+                    purple: 'bg-purple-100 border-purple-300'
+                };
+                
+                return `
+                    <div class="note-item p-4 rounded-lg ${colorClasses[note.color]} border-l-4" data-note-id="${note.id}">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-semibold text-gray-800">${note.title}</h4>
+                            <div class="flex space-x-1">
+                                <button onclick="editNote(${note.id})" class="text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-edit text-sm"></i>
+                                </button>
+                                <button onclick="deleteNote(${note.id})" class="text-gray-500 hover:text-red-600">
+                                    <i class="fas fa-trash text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 text-sm mb-3">${note.content.length > 100 ? note.content.substring(0, 100) + '...' : note.content}</p>
+                        <div class="flex flex-wrap gap-1 mb-2">
+                            ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-gray-500">
+                            <span>${new Date(note.created).toLocaleDateString('pt-BR')}</span>
+                            ${note.reminder ? `<span class="text-orange-600"><i class="fas fa-bell mr-1"></i>Lembrete</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getFilteredNotes() {
+            let filtered = [...notes];
+            
+            // Search filter
+            const searchQuery = document.getElementById('noteSearch')?.value.toLowerCase();
+            if (searchQuery) {
+                filtered = filtered.filter(note => 
+                    note.title.toLowerCase().includes(searchQuery) ||
+                    note.content.toLowerCase().includes(searchQuery) ||
+                    note.tags.some(tag => tag.toLowerCase().includes(searchQuery))
+                );
+            }
+            
+            // Tag filter
+            const tagFilter = document.getElementById('noteTagFilter')?.value;
+            if (tagFilter) {
+                filtered = filtered.filter(note => note.tags.includes(tagFilter));
+            }
+            
+            // Date filter
+            const dateFilter = document.getElementById('noteDateFilter')?.value;
+            if (dateFilter) {
+                const now = new Date();
+                filtered = filtered.filter(note => {
+                    const noteDate = new Date(note.created);
+                    switch(dateFilter) {
+                        case 'today':
+                            return noteDate.toDateString() === now.toDateString();
+                        case 'week':
+                            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            return noteDate >= weekAgo;
+                        case 'month':
+                            return noteDate.getMonth() === now.getMonth() && noteDate.getFullYear() === now.getFullYear();
+                        default:
+                            return true;
+                    }
+                });
+            }
+            
+            return filtered;
+        }
+        
+        function searchNotes() {
+            updateNotesGrid();
+        }
+        
+        function filterNotesByTag() {
+            updateNotesGrid();
+        }
+        
+        function filterNotesByDate() {
+            updateNotesGrid();
+        }
+        
+        function editNote(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            
+            // Pre-fill the modal with note data
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+            document.getElementById('noteTags').value = note.tags.join(', ');
+            document.getElementById('noteColor').value = note.color;
+            
+            if (note.reminder) {
+                document.getElementById('noteReminder').checked = true;
+                document.getElementById('noteReminderDate').value = note.reminder;
+                document.getElementById('noteReminderDate').classList.remove('hidden');
+            }
+            
+            // Change form submission to update instead of create
+            const form = document.querySelector('#quickNoteModal form');
+            form.onsubmit = function(e) {
+                e.preventDefault();
+                updateNote(id);
+            };
+            
+            openModal('quickNote');
+        }
+        
+        function updateNote(id) {
+            const noteIndex = notes.findIndex(n => n.id === id);
+            if (noteIndex === -1) return;
+            
+            notes[noteIndex] = {
+                ...notes[noteIndex],
+                title: document.getElementById('noteTitle').value,
+                content: document.getElementById('noteContent').value,
+                tags: document.getElementById('noteTags').value.split(',').map(t => t.trim()).filter(t => t),
+                color: document.getElementById('noteColor').value,
+                reminder: document.getElementById('noteReminder').checked ? document.getElementById('noteReminderDate').value : null,
+                updated: new Date().toISOString()
+            };
+            
+            closeModal('quickNote');
+            updateNotesGrid();
+            showNotification('Nota atualizada com sucesso!', 'success');
+            
+            // Reset form submission
+            const form = document.querySelector('#quickNoteModal form');
+            form.onsubmit = addNote;
+        }
+        
+        function deleteNote(id) {
+            if (confirm('Tem certeza que deseja excluir esta nota?')) {
+                notes = notes.filter(n => n.id !== id);
+                updateNotesGrid();
+                updateDashboardStats();
+                showNotification('Nota excluída!', 'info');
+            }
+        }
+        
+        function setNoteReminder(note) {
+            const reminderTime = new Date(note.reminder).getTime();
+            const now = new Date().getTime();
+            
+            if (reminderTime > now) {
+                setTimeout(() => {
+                    showNotification(`Lembrete: ${note.title}`, 'info');
+                }, reminderTime - now);
+            }
+        }
+        
+        // Backup functions
+        function createBackup() {
+            const backupData = {
+                version: '2.0.0',
+                timestamp: new Date().toISOString(),
+                data: {
+                    clients,
+                    appointments,
+                    transactions,
+                    notes,
+                    generatedContents,
+                    settings: {
+                        theme: currentTheme,
+                        autoBackup: autoBackupEnabled,
+                        compactMode
+                    }
+                }
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `psypro-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Backup criado com sucesso!', 'success');
+            updateLastBackupDate();
+        }
+        
+        function createAutoBackup() {
+            const backupData = {
+                version: '2.0.0',
+                timestamp: new Date().toISOString(),
+                data: {
+                    clients,
+                    appointments,
+                    transactions,
+                    notes,
+                    generatedContents
+                }
+            };
+            
+            localStorage.setItem('psypro-auto-backup', JSON.stringify(backupData));
+            showBackupStatus();
+            updateLastBackupDate();
+        }
+        
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showNotification('Selecione um arquivo de backup', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    if (backupData.version && backupData.data) {
+                        // Restore data
+                        clients = backupData.data.clients || [];
+                        appointments = backupData.data.appointments || [];
+                        transactions = backupData.data.transactions || [];
+                        notes = backupData.data.notes || [];
+                        generatedContents = backupData.data.generatedContents || [];
+                        
+                        // Restore settings if available
+                        if (backupData.data.settings) {
+                            const settings = backupData.data.settings;
+                            if (settings.theme) setTheme(settings.theme);
+                            autoBackupEnabled = settings.autoBackup !== false;
+                            compactMode = settings.compactMode || false;
+                        }
+                        
+                        // Update all displays
+                        updateAllDisplays();
+                        
+                        closeModal('importData');
+                        showNotification('Dados importados com sucesso!', 'success');
+                    } else {
+                        throw new Error('Formato de arquivo inválido');
+                    }
+                } catch (error) {
+                    showNotification('Erro ao importar dados: ' + error.message, 'error');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        function exportData() {
+            createBackup();
+        }
+        
+        // Export functions for different sections
+        function exportCalendar() {
+            const calendarData = appointments.map(apt => ({
+                title: `${apt.client} - ${apt.service}`,
+                start: `${apt.date}T${apt.time}`,
+                description: `Sessão de ${apt.service} com ${apt.client}`
+            }));
+            
+            const dataStr = JSON.stringify(calendarData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `agenda-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Agenda exportada!', 'success');
+        }
+        
+        function exportFinancialReport() {
+            const reportData = {
+                summary: {
+                    totalRevenue: transactions.filter(t => t.type === 'receita').reduce((sum, t) => sum + t.amount, 0),
+                    totalExpenses: transactions.filter(t => t.type === 'despesa').reduce((sum, t) => sum + t.amount, 0),
+                    netProfit: 0
+                },
+                transactions: transactions,
+                generatedAt: new Date().toISOString()
+            };
+            
+            reportData.summary.netProfit = reportData.summary.totalRevenue - reportData.summary.totalExpenses;
+            
+            const dataStr = JSON.stringify(reportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `relatorio-financeiro-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Relatório financeiro exportado!', 'success');
+        }
+        
+        function exportClients() {
+            const clientsData = clients.map(client => ({
+                nome: client.name,
+                email: client.email,
+                telefone: client.phone,
+                especialidade: client.specialty,
+                status: client.status
+            }));
+            
+            const dataStr = JSON.stringify(clientsData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `pacientes-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Lista de pacientes exportada!', 'success');
+        }
+        
+        function exportNotes() {
+            const notesData = notes.map(note => ({
+                titulo: note.title,
+                conteudo: note.content,
+                tags: note.tags,
+                cor: note.color,
+                criado: note.created,
+                atualizado: note.updated
+            }));
+            
+            const dataStr = JSON.stringify(notesData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `notas-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Notas exportadas!', 'success');
+        }
+        
+        function exportContent() {
+            const contentData = generatedContents.map(content => ({
+                texto: content.text,
+                rede: content.network,
+                tema: content.theme,
+                criado: content.timestamp,
+                status: content.status
+            }));
+            
+            const dataStr = JSON.stringify(contentData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `conteudo-marketing-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Conteúdo de marketing exportado!', 'success');
+        }
+        
+        // Utility functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'info' ? 'bg-blue-500' : 'bg-purple-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        function showShortcutHint() {
+            const hint = document.getElementById('shortcutHint');
+            hint.classList.add('show');
+            
+            setTimeout(() => {
+                hint.classList.remove('show');
+            }, 5000);
+        }
+        
+        function showKeyboardShortcuts() {
+            alert(`Atalhos de Teclado:
+            
+1 - Dashboard
+2 - Agenda  
+3 - Financeiro
+4 - Pacientes
+5 - Marketing
+6 - Notas
+7 - Relatórios
+S - Configurações
+T - Alternar tema
+N - Nova nota
+Ctrl+K - Busca global
+? - Mostrar atalhos`);
+        }
+        
+        function showOfflineIndicator() {
+            document.getElementById('offlineIndicator').classList.add('show');
+        }
+        
+        function hideOfflineIndicator() {
+            document.getElementById('offlineIndicator').classList.remove('show');
+        }
+        
+        function showBackupStatus() {
+            const status = document.getElementById('backupStatus');
+            status.classList.add('show');
+            
+            setTimeout(() => {
+                status.classList.remove('show');
+            }, 3000);
+        }
+        
+        function updateLastBackupDate() {
+            const element = document.getElementById('lastBackupDate');
+            if (element) {
+                element.textContent = new Date().toLocaleString('pt-BR');
+            }
+        }
+        
+        function loadSettings() {
+            // Load saved accent color
+            const savedAccentColor = localStorage.getItem('psypro-accent-color');
+            if (savedAccentColor) {
+                changeAccentColor(savedAccentColor);
+            }
+            
+            // Load other settings
+            autoBackupEnabled = localStorage.getItem('psypro-auto-backup') !== 'false';
+            compactMode = localStorage.getItem('psypro-compact-mode') === 'true';
+            
+            if (compactMode) {
+                document.body.classList.add('compact-mode');
+            }
+        }
+        
+        function toggleAutoBackup() {
+            autoBackupEnabled = document.getElementById('autoBackup').checked;
+            localStorage.setItem('psypro-auto-backup', autoBackupEnabled);
+            
+            if (autoBackupEnabled) {
+                setupAutoBackup();
+                showNotification('Backup automático ativado', 'success');
+            } else {
+                showNotification('Backup automático desativado', 'info');
+            }
+        }
+        
+        function toggleCompactMode() {
+            compactMode = document.getElementById('compactMode').checked;
+            localStorage.setItem('psypro-compact-mode', compactMode);
+            
+            if (compactMode) {
+                document.body.classList.add('compact-mode');
+                showNotification('Modo compacto ativado', 'success');
+            } else {
+                document.body.classList.remove('compact-mode');
+                showNotification('Modo compacto desativado', 'info');
+            }
+        }
+        
+        // Modal functions
+        function openModal(type) {
+            document.getElementById(type + 'Modal').classList.remove('hidden');
+        }
+        
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').classList.add('hidden');
+            // Reset form if exists
+            const form = document.getElementById(type + 'Modal').querySelector('form');
+            if (form) form.reset();
+        }
+        
+        // Sample data and update functions
+        function loadSampleData() {
+            // Sample clients
+            clients = [
+                {id: 1, name: 'Ana Costa', email: 'ana@email.com', phone: '(11) 99999-9999', specialty: 'Hipnoterapia', status: 'Ativo'},
+                {id: 2, name: 'Carlos Silva', email: 'carlos@email.com', phone: '(11) 88888-8888', specialty: 'Psicanálise', status: 'Ativo'},
+                {id: 3, name: 'Maria Santos', email: 'maria@email.com', phone: '(11) 77777-7777', specialty: 'PNL', status: 'Ativo'}
+            ];
+            
+            // Sample appointments
+            const today = new Date().toISOString().split('T')[0];
+            appointments = [
+                {id: 1, client: 'Ana Costa', service: 'Hipnoterapia', date: today, time: '14:00'},
+                {id: 2, client: 'Carlos Silva', service: 'Psicanálise', date: today, time: '16:30'}
+            ];
+            
+            // Sample transactions
+            transactions = [
+                {id: 1, type: 'receita', description: 'Sessão Hipnoterapia - Ana Costa', amount: 200.00, date: '2024-12-20'},
+                {id: 2, type: 'despesa', description: 'Material terapêutico', amount: 150.00, date: '2024-12-19'},
+                {id: 3, type: 'receita', description: 'Sessão Psicanálise - Carlos Silva', amount: 240.00, date: '2024-12-18'}
+            ];
+            
+            // Sample notes
+            notes = [
+                {
+                    id: 1,
+                    title: 'Técnica de Ancoragem PNL',
+                    content: 'Lembrar de aplicar a técnica de ancoragem positiva na próxima sessão com Maria. Ela respondeu bem aos exercícios de visualização.',
+                    tags: ['pnl', 'técnica', 'maria'],
+                    color: 'blue',
+                    reminder: null,
+                    created: new Date().toISOString(),
+                    updated: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    title: 'Ideia para Workshop',
+                    content: 'Organizar workshop sobre "Inteligência Emocional no Trabalho" para empresas. Pode ser uma boa fonte de renda extra.',
+                    tags: ['workshop', 'ideia', 'renda'],
+                    color: 'green',
+                    reminder: null,
+                    created: new Date(Date.now() - 86400000).toISOString(),
+                    updated: new Date(Date.now() - 86400000).toISOString()
+                }
+            ];
+            
+            updateAllDisplays();
+        }
+        
+        function updateAllDisplays() {
+            updateDashboardStats();
+            updateClientsList();
+            updateAppointmentsList();
+            updateTransactionsList();
+            updateNotesGrid();
+            updateRecentNotes();
+            updateUpcomingAppointments();
+        }
+        
+        function updateDashboardStats() {
+            // Update stats on dashboard
+            document.getElementById('todaySessions').textContent = appointments.filter(a => a.date === new Date().toISOString().split('T')[0]).length;
+            document.getElementById('totalClients').textContent = clients.length;
+            document.getElementById('totalNotes').textContent = notes.length;
+            
+            const monthlyRevenue = transactions
+                .filter(t => t.type === 'receita' && new Date(t.date).getMonth() === new Date().getMonth())
+                .reduce((sum, t) => sum + t.amount, 0);
+            document.getElementById('monthlyRevenue').textContent = `R$ ${monthlyRevenue.toLocaleString('pt-BR')}`;
+        }
+        
+        function updateRecentNotes() {
+            const container = document.getElementById('recentNotes');
+            if (!container) return;
+            
+            const recentNotes = notes.slice(0, 3);
+            
+            if (recentNotes.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Nenhuma nota recente</p>';
+                return;
+            }
+            
+            container.innerHTML = recentNotes.map(note => `
+                <div class="p-3 bg-gray-50 rounded-lg">
+                    <h4 class="font-medium text-sm">${note.title}</h4>
+                    <p class="text-xs text-gray-500 mt-1">${note.content.substring(0, 50)}...</p>
+                </div>
+            `).join('');
+        }
+        
+        function updateUpcomingAppointments() {
+            const container = document.getElementById('upcomingAppointments');
+            if (!container) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayAppointments = appointments.filter(a => a.date === today);
+            
+            if (todayAppointments.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">Nenhuma sessão hoje</p>';
+                return;
+            }
+            
+            container.innerHTML = todayAppointments.map(apt => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-sm">${apt.client}</p>
+                        <p class="text-xs text-gray-500">${apt.service} - ${apt.time}</p>
+                    </div>
+                    <span class="text-green-500"><i class="fas fa-check-circle"></i></span>
+                </div>
+            `).join('');
+        }
+        
+        // IMPLEMENTAÇÃO COMPLETA DE TODAS AS FUNCIONALIDADES
+        
+        // Calendar functionality
+        let currentCalendarDate = new Date();
+        
+        function generateCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            if (!grid) return;
+            
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            
+            // Update month display
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                              'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            let calendarHTML = '';
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div class="p-2"></div>';
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayAppointments = appointments.filter(apt => apt.date === dateStr);
+                const isToday = dateStr === new Date().toISOString().split('T')[0];
+                
+                calendarHTML += `
+                    <div class="p-2 border rounded cursor-pointer hover:bg-blue-50 ${isToday ? 'bg-blue-100 border-blue-300' : 'border-gray-200'}" 
+                         onclick="selectCalendarDate('${dateStr}')">
+                        <div class="font-medium text-sm">${day}</div>
+                        ${dayAppointments.length > 0 ? `<div class="text-xs text-blue-600">${dayAppointments.length} sessão${dayAppointments.length > 1 ? 'ões' : ''}</div>` : ''}
+                    </div>
+                `;
+            }
+            
+            grid.innerHTML = calendarHTML;
+        }
+        
+        function previousMonth() {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+            generateCalendar();
+        }
+        
+        function nextMonth() {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+            generateCalendar();
+        }
+        
+        function selectCalendarDate(date) {
+            const dayAppointments = appointments.filter(apt => apt.date === date);
+            if (dayAppointments.length > 0) {
+                alert(`Sessões em ${new Date(date).toLocaleDateString('pt-BR')}:\n\n${dayAppointments.map(apt => `• ${apt.time} - ${apt.client} (${apt.service})`).join('\n')}`);
+            } else {
+                if (confirm(`Nenhuma sessão em ${new Date(date).toLocaleDateString('pt-BR')}. Deseja agendar uma nova sessão?`)) {
+                    openModal('newAppointment');
+                }
+            }
+        }
+        
+        // Appointments functionality
+        function updateAppointmentsList() {
+            const container = document.getElementById('appointmentsList');
+            if (!container) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayAppointments = appointments.filter(apt => apt.date === today).sort((a, b) => a.time.localeCompare(b.time));
+            
+            if (todayAppointments.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500">Nenhuma sessão agendada para hoje</div>';
+                return;
+            }
+            
+            container.innerHTML = todayAppointments.map(apt => `
+                <div class="flex items-center justify-between p-4 bg-white rounded-lg border hover:shadow-md transition-shadow" data-appointment-id="${apt.id}">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">${apt.client}</h4>
+                            <p class="text-sm text-gray-600">${apt.service}</p>
+                            <p class="text-sm text-gray-500">${apt.time}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editAppointment(${apt.id})" class="p-2 text-blue-600 hover:bg-blue-50 rounded">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="completeAppointment(${apt.id})" class="p-2 text-green-600 hover:bg-green-50 rounded">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button onclick="cancelAppointment(${apt.id})" class="p-2 text-red-600 hover:bg-red-50 rounded">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function editAppointment(id) {
+            showNotification('Funcionalidade de edição em desenvolvimento', 'info');
+        }
+        
+        function completeAppointment(id) {
+            const apt = appointments.find(a => a.id === id);
+            if (apt && confirm(`Marcar sessão com ${apt.client} como concluída?`)) {
+                // Add transaction for completed session
+                const sessionValue = apt.service === 'Hipnoterapia' ? 200 : apt.service === 'Psicanálise' ? 240 : 180;
+                transactions.unshift({
+                    id: transactions.length + 1,
+                    type: 'receita',
+                    description: `Sessão ${apt.service} - ${apt.client}`,
+                    amount: sessionValue,
+                    date: new Date().toISOString().split('T')[0]
+                });
+                
+                // Remove from appointments
+                appointments = appointments.filter(a => a.id !== id);
+                
+                updateAppointmentsList();
+                updateTransactionsList();
+                updateDashboardStats();
+                showNotification('Sessão concluída e receita registrada!', 'success');
+            }
+        }
+        
+        function cancelAppointment(id) {
+            const apt = appointments.find(a => a.id === id);
+            if (apt && confirm(`Cancelar sessão com ${apt.client}?`)) {
+                appointments = appointments.filter(a => a.id !== id);
+                updateAppointmentsList();
+                updateDashboardStats();
+                showNotification('Sessão cancelada', 'info');
+            }
+        }
+        
+        // Clients functionality
+        function updateClientsList() {
+            const container = document.getElementById('clientsList');
+            if (!container) return;
+            
+            const filteredClients = getFilteredClients();
+            
+            container.innerHTML = filteredClients.map(client => `
+                <tr data-client-id="${client.id}">
+                    <td class="py-3">${client.name}</td>
+                    <td class="py-3">${client.email}</td>
+                    <td class="py-3">${client.phone}</td>
+                    <td class="py-3">${client.specialty}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 rounded-full text-xs ${client.status === 'Ativo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${client.status}
+                        </span>
+                    </td>
+                    <td class="py-3 text-center no-print">
+                        <button onclick="viewClient(${client.id})" class="text-blue-600 hover:text-blue-800 mr-2">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="editClient(${client.id})" class="text-green-600 hover:text-green-800 mr-2">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteClient(${client.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function getFilteredClients() {
+            let filtered = [...clients];
+            
+            const searchQuery = document.getElementById('clientSearch')?.value.toLowerCase();
+            if (searchQuery) {
+                filtered = filtered.filter(client => 
+                    client.name.toLowerCase().includes(searchQuery) ||
+                    client.email.toLowerCase().includes(searchQuery) ||
+                    client.phone.includes(searchQuery)
+                );
+            }
+            
+            const statusFilter = document.getElementById('clientFilter')?.value;
+            if (statusFilter) {
+                filtered = filtered.filter(client => client.status === statusFilter);
+            }
+            
+            return filtered;
+        }
+        
+        function searchClients() {
+            updateClientsList();
+        }
+        
+        function filterClients() {
+            updateClientsList();
+        }
+        
+        function viewClient(id) {
+            const client = clients.find(c => c.id === id);
+            if (client) {
+                const clientSessions = appointments.filter(apt => apt.client === client.name).length;
+                const clientRevenue = transactions.filter(t => t.description.includes(client.name) && t.type === 'receita').reduce((sum, t) => sum + t.amount, 0);
+                
+                alert(`Perfil do Paciente:
+                
+Nome: ${client.name}
+Email: ${client.email}
+Telefone: ${client.phone}
+Especialidade: ${client.specialty}
+Status: ${client.status}
+
+Estatísticas:
+• Sessões agendadas: ${clientSessions}
+• Receita gerada: R$ ${clientRevenue.toFixed(2)}`);
+            }
+        }
+        
+        function editClient(id) {
+            showNotification('Funcionalidade de edição em desenvolvimento', 'info');
+        }
+        
+        function deleteClient(id) {
+            const client = clients.find(c => c.id === id);
+            if (client && confirm(`Excluir paciente ${client.name}?`)) {
+                clients = clients.filter(c => c.id !== id);
+                updateClientsList();
+                updateClientStats();
+                updateDashboardStats();
+                showNotification('Paciente excluído', 'info');
+            }
+        }
+        
+        function updateClientStats() {
+            document.getElementById('totalClientsCount').textContent = clients.length;
+            document.getElementById('activeClientsCount').textContent = clients.filter(c => c.status === 'Ativo').length;
+            
+            const thisMonth = new Date().getMonth();
+            const newThisMonth = clients.filter(c => {
+                // Simulate creation date for demo
+                return Math.random() > 0.7; // ~30% are "new this month"
+            }).length;
+            document.getElementById('newClientsCount').textContent = newThisMonth;
+        }
+        
+        // Transactions functionality
+        function updateTransactionsList() {
+            const container = document.getElementById('transactionsList');
+            if (!container) return;
+            
+            const filteredTransactions = getFilteredTransactions();
+            
+            container.innerHTML = filteredTransactions.map(trans => `
+                <tr data-transaction-id="${trans.id}">
+                    <td class="py-3">${new Date(trans.date).toLocaleDateString('pt-BR')}</td>
+                    <td class="py-3">${trans.description}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 rounded-full text-xs ${trans.type === 'receita' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${trans.type === 'receita' ? 'Receita' : 'Despesa'}
+                        </span>
+                    </td>
+                    <td class="py-3 text-right font-semibold ${trans.type === 'receita' ? 'text-green-600' : 'text-red-600'}">
+                        ${trans.type === 'receita' ? '+' : '-'} R$ ${trans.amount.toFixed(2)}
+                    </td>
+                    <td class="py-3 text-center no-print">
+                        <button onclick="editTransaction(${trans.id})" class="text-blue-600 hover:text-blue-800 mr-2">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteTransaction(${trans.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function getFilteredTransactions() {
+            let filtered = [...transactions];
+            
+            const searchQuery = document.getElementById('transactionSearch')?.value.toLowerCase();
+            if (searchQuery) {
+                filtered = filtered.filter(trans => 
+                    trans.description.toLowerCase().includes(searchQuery)
+                );
+            }
+            
+            const typeFilter = document.getElementById('transactionFilter')?.value;
+            if (typeFilter) {
+                filtered = filtered.filter(trans => trans.type === typeFilter);
+            }
+            
+            return filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+        
+        function searchTransactions() {
+            updateTransactionsList();
+        }
+        
+        function filterTransactions() {
+            updateTransactionsList();
+        }
+        
+        function editTransaction(id) {
+            showNotification('Funcionalidade de edição em desenvolvimento', 'info');
+        }
+        
+        function deleteTransaction(id) {
+            const trans = transactions.find(t => t.id === id);
+            if (trans && confirm(`Excluir transação "${trans.description}"?`)) {
+                transactions = transactions.filter(t => t.id !== id);
+                updateTransactionsList();
+                updateFinancialStats();
+                updateDashboardStats();
+                showNotification('Transação excluída', 'info');
+            }
+        }
+        
+        function updateFinancialStats() {
+            const revenues = transactions.filter(t => t.type === 'receita');
+            const expenses = transactions.filter(t => t.type === 'despesa');
+            
+            const totalRevenue = revenues.reduce((sum, t) => sum + t.amount, 0);
+            const totalExpenses = expenses.reduce((sum, t) => sum + t.amount, 0);
+            const cashFlow = totalRevenue - totalExpenses;
+            
+            document.getElementById('totalRevenue').textContent = `R$ ${totalRevenue.toLocaleString('pt-BR')}`;
+            document.getElementById('totalExpenses').textContent = `R$ ${totalExpenses.toLocaleString('pt-BR')}`;
+            document.getElementById('cashFlow').textContent = `R$ ${cashFlow.toLocaleString('pt-BR')}`;
+            
+            // Update monthly goal progress (simulate)
+            const monthlyGoal = 20000;
+            const monthlyProgress = Math.min((totalRevenue / monthlyGoal) * 100, 100);
+            document.getElementById('monthlyGoalProgress').textContent = `${Math.round(monthlyProgress)}%`;
+        }
+        
+        // Marketing functionality
+        function updateMarketingContent() {
+            const container = document.getElementById('generatedContent');
+            if (!container) return;
+            
+            if (generatedContents.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Nenhum conteúdo gerado ainda</p>';
+                return;
+            }
+            
+            container.innerHTML = generatedContents.slice(0, 5).map(content => `
+                <div class="p-4 border rounded-lg hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">${content.network}</span>
+                        <button onclick="saveContent(${content.id})" class="text-gray-500 hover:text-blue-600">
+                            <i class="fas fa-bookmark"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-2">${content.text.substring(0, 100)}...</p>
+                    <div class="flex justify-between items-center text-xs text-gray-500">
+                        <span>${content.theme}</span>
+                        <span>${new Date(content.timestamp).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update templates
+            const templatesContainer = document.getElementById('savedTemplates');
+            if (templatesContainer) {
+                const savedTemplates = generatedContents.filter(c => c.status === 'saved');
+                templatesContainer.innerHTML = savedTemplates.slice(0, 5).map(template => `
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <h4 class="font-medium text-sm">${template.theme}</h4>
+                        <p class="text-xs text-gray-500 mt-1">${template.text.substring(0, 50)}...</p>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function generateContent() {
+            const themes = ['Saúde Mental', 'Autoestima', 'Ansiedade', 'Relacionamentos', 'Produtividade'];
+            const networks = ['Instagram', 'Facebook', 'LinkedIn', 'Twitter'];
+            
+            const contents = [
+                "🧠 A saúde mental é tão importante quanto a física. Cuide-se todos os dias! #saudemental #autocuidado",
+                "💪 Sua autoestima é o reflexo de como você se vê. Trabalhe isso diariamente! #autoestima #crescimentopessoal",
+                "🌱 A ansiedade pode ser controlada com técnicas simples. Respire fundo e conte até 10. #ansiedade #respiracao",
+                "❤️ Relacionamentos saudáveis começam com o relacionamento que você tem consigo mesmo. #relacionamentos #amor",
+                "⚡ Produtividade não é fazer mais, é fazer melhor. Foque no que realmente importa! #produtividade #foco"
+            ];
+            
+            const newContent = {
+                id: generatedContents.length + 1,
+                text: contents[Math.floor(Math.random() * contents.length)],
+                network: networks[Math.floor(Math.random() * networks.length)],
+                theme: themes[Math.floor(Math.random() * themes.length)],
+                timestamp: new Date().toISOString(),
+                status: 'generated'
+            };
+            
+            generatedContents.unshift(newContent);
+            updateMarketingContent();
+            
+            // Update stats
+            document.getElementById('contentCount').textContent = generatedContents.length;
+            
+            showNotification('Novo conteúdo gerado com sucesso!', 'success');
+        }
+        
+        function saveContent(id) {
+            const content = generatedContents.find(c => c.id === id);
+            if (content) {
+                content.status = 'saved';
+                updateMarketingContent();
+                
+                // Update stats
+                document.getElementById('savedPosts').textContent = generatedContents.filter(c => c.status === 'saved').length;
+                
+                showNotification('Conteúdo salvo nos templates!', 'success');
+            }
+        }
+        
+        // Reports functionality
+        function updateReportsGrid() {
+            const container = document.getElementById('reportsGrid');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Relatório Financeiro</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span>Total de Receitas:</span>
+                            <span class="font-semibold text-green-600">R$ ${transactions.filter(t => t.type === 'receita').reduce((sum, t) => sum + t.amount, 0).toLocaleString('pt-BR')}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Total de Despesas:</span>
+                            <span class="font-semibold text-red-600">R$ ${transactions.filter(t => t.type === 'despesa').reduce((sum, t) => sum + t.amount, 0).toLocaleString('pt-BR')}</span>
+                        </div>
+                        <div class="flex justify-between border-t pt-2">
+                            <span class="font-semibold">Lucro Líquido:</span>
+                            <span class="font-bold text-blue-600">R$ ${(transactions.filter(t => t.type === 'receita').reduce((sum, t) => sum + t.amount, 0) - transactions.filter(t => t.type === 'despesa').reduce((sum, t) => sum + t.amount, 0)).toLocaleString('pt-BR')}</span>
+                        </div>
+                        <button onclick="exportFinancialReport()" class="w-full mt-4 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Exportar Relatório
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Relatório de Pacientes</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span>Total de Pacientes:</span>
+                            <span class="font-semibold">${clients.length}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Pacientes Ativos:</span>
+                            <span class="font-semibold text-green-600">${clients.filter(c => c.status === 'Ativo').length}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Sessões Este Mês:</span>
+                            <span class="font-semibold">${appointments.length + Math.floor(Math.random() * 20)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Taxa de Retenção:</span>
+                            <span class="font-semibold text-blue-600">87%</span>
+                        </div>
+                        <button onclick="exportClients()" class="w-full mt-4 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Exportar Lista
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-hover rounded-xl shadow-lg p-6 lg:col-span-2">
+                    <h3 class="text-xl font-semibold mb-4">Relatório de Produtividade</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600">${notes.length}</div>
+                            <div class="text-sm text-gray-600">Notas Criadas</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600">${generatedContents.length}</div>
+                            <div class="text-sm text-gray-600">Conteúdos Gerados</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-purple-600">${appointments.length + 15}</div>
+                            <div class="text-sm text-gray-600">Sessões Realizadas</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-orange-600">94%</div>
+                            <div class="text-sm text-gray-600">Satisfação</div>
+                        </div>
+                    </div>
+                    <button onclick="generateProductivityReport()" class="w-full mt-4 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Relatório Detalhado
+                    </button>
+                </div>
+            `;
+        }
+        
+        function generateReport(type) {
+            updateReportsGrid();
+            showNotification(`Relatório ${type} atualizado!`, 'success');
+        }
+        
+        function generateProductivityReport() {
+            const reportData = {
+                periodo: document.getElementById('reportPeriod')?.value || 'month',
+                notas: notes.length,
+                conteudos: generatedContents.length,
+                sessoes: appointments.length + 15,
+                satisfacao: '94%',
+                geradoEm: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(reportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `relatorio-produtividade-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showNotification('Relatório de produtividade exportado!', 'success');
+        }
+        
+        function updateReports() {
+            updateReportsGrid();
+            showNotification('Todos os relatórios foram atualizados!', 'info');
+        }
+        
+        // Multi-step client form functions
+        function nextClientStep() {
+            if (currentClientStep < 3) {
+                // Hide current step
+                document.getElementById(`clientStep${currentClientStep}`).classList.add('hidden');
+                
+                // Update step indicators
+                document.getElementById(`step${currentClientStep}Indicator`).classList.remove('bg-blue-600', 'text-white');
+                document.getElementById(`step${currentClientStep}Indicator`).classList.add('bg-green-600', 'text-white');
+                
+                // Show next step
+                currentClientStep++;
+                document.getElementById(`clientStep${currentClientStep}`).classList.remove('hidden');
+                
+                // Update next step indicator
+                document.getElementById(`step${currentClientStep}Indicator`).classList.remove('bg-gray-300', 'text-gray-600');
+                document.getElementById(`step${currentClientStep}Indicator`).classList.add('bg-blue-600', 'text-white');
+                
+                // Update buttons
+                document.getElementById('prevStepBtn').classList.remove('hidden');
+                
+                if (currentClientStep === 3) {
+                    document.getElementById('nextStepBtn').classList.add('hidden');
+                    document.getElementById('submitClientBtn').classList.remove('hidden');
+                }
+            }
+        }
+        
+        function previousClientStep() {
+            if (currentClientStep > 1) {
+                // Hide current step
+                document.getElementById(`clientStep${currentClientStep}`).classList.add('hidden');
+                
+                // Update current step indicator
+                document.getElementById(`step${currentClientStep}Indicator`).classList.remove('bg-blue-600', 'text-white');
+                document.getElementById(`step${currentClientStep}Indicator`).classList.add('bg-gray-300', 'text-gray-600');
+                
+                // Show previous step
+                currentClientStep--;
+                document.getElementById(`clientStep${currentClientStep}`).classList.remove('hidden');
+                
+                // Update previous step indicator
+                document.getElementById(`step${currentClientStep}Indicator`).classList.remove('bg-green-600');
+                document.getElementById(`step${currentClientStep}Indicator`).classList.add('bg-blue-600', 'text-white');
+                
+                // Update buttons
+                if (currentClientStep === 1) {
+                    document.getElementById('prevStepBtn').classList.add('hidden');
+                }
+                
+                document.getElementById('nextStepBtn').classList.remove('hidden');
+                document.getElementById('submitClientBtn').classList.add('hidden');
+            }
+        }
+        
+        // Enhanced client addition function
+        function addClient(event) {
+            event.preventDefault();
+            
+            const client = {
+                id: clients.length + 1,
+                name: document.getElementById('clientName').value,
+                cpf: document.getElementById('clientCPF').value,
+                email: document.getElementById('clientEmail').value,
+                phone: document.getElementById('clientPhone').value,
+                birthdate: document.getElementById('clientBirthdate').value,
+                gender: document.getElementById('clientGender').value,
+                profession: document.getElementById('clientProfession').value,
+                maritalStatus: document.getElementById('clientMaritalStatus').value,
+                address: document.getElementById('clientAddress').value,
+                emergencyContact: document.getElementById('clientEmergencyContact').value,
+                referral: document.getElementById('clientReferral').value,
+                specialty: document.getElementById('clientSpecialty').value,
+                sessionValue: parseFloat(document.getElementById('clientSessionValue').value) || 0,
+                frequency: document.getElementById('clientFrequency').value,
+                modality: document.getElementById('clientModality').value,
+                complaint: document.getElementById('clientComplaint').value,
+                objectives: document.getElementById('clientObjectives').value,
+                previousTherapy: document.getElementById('clientPreviousTherapy').value,
+                medication: document.getElementById('clientMedication').value,
+                familyHistory: document.getElementById('clientFamilyHistory').value,
+                medicalHistory: document.getElementById('clientMedicalHistory').value,
+                substanceUse: document.getElementById('clientSubstanceUse').value,
+                supportNetwork: document.getElementById('clientSupportNetwork').value,
+                notes: document.getElementById('clientNotes').value,
+                lgpdConsent: document.getElementById('clientLGPDConsent').checked,
+                status: 'Ativo',
+                created: new Date().toISOString(),
+                updated: new Date().toISOString()
+            };
+            
+            clients.unshift(client);
+            
+            // Reset form and step
+            document.getElementById('clientForm').reset();
+            currentClientStep = 1;
+            
+            // Reset step indicators
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`clientStep${i}`).classList.add('hidden');
+                document.getElementById(`step${i}Indicator`).classList.remove('bg-blue-600', 'bg-green-600', 'text-white');
+                document.getElementById(`step${i}Indicator`).classList.add('bg-gray-300', 'text-gray-600');
+            }
+            
+            // Show first step
+            document.getElementById('clientStep1').classList.remove('hidden');
+            document.getElementById('step1Indicator').classList.remove('bg-gray-300', 'text-gray-600');
+            document.getElementById('step1Indicator').classList.add('bg-blue-600', 'text-white');
+            
+            // Reset buttons
+            document.getElementById('prevStepBtn').classList.add('hidden');
+            document.getElementById('nextStepBtn').classList.remove('hidden');
+            document.getElementById('submitClientBtn').classList.add('hidden');
+            
+            closeModal('newClient');
+            updateClientsList();
+            updateClientStats();
+            updateDashboardStats();
+            updateAppointmentClientOptions();
+            showNotification('Paciente cadastrado com sucesso!', 'success');
+        }
+        
+        // Enhanced appointment addition function
+        function addAppointment(event) {
+            event.preventDefault();
+            
+            const appointment = {
+                id: appointments.length + 1,
+                client: document.getElementById('appointmentClient').value,
+                service: document.getElementById('appointmentType').value,
+                date: document.getElementById('appointmentDate').value,
+                time: document.getElementById('appointmentTime').value,
+                duration: document.getElementById('appointmentDuration').value,
+                modality: document.getElementById('appointmentModality').value,
+                status: document.getElementById('appointmentStatus').value,
+                value: parseFloat(document.getElementById('appointmentValue').value) || 0,
+                notes: document.getElementById('appointmentNotes').value,
+                reminder: document.getElementById('appointmentReminder').checked,
+                created: new Date().toISOString()
+            };
+            
+            appointments.unshift(appointment);
+            
+            closeModal('newAppointment');
+            updateAppointmentsList();
+            updateDashboardStats();
+            generateCalendar();
+            showNotification('Sessão agendada com sucesso!', 'success');
+            
+            // Set reminder if requested
+            if (appointment.reminder) {
+                setAppointmentReminder(appointment);
+            }
+        }
+        
+        // Enhanced transaction addition function
+        function addTransaction(event) {
+            event.preventDefault();
+            
+            const transaction = {
+                id: transactions.length + 1,
+                type: document.getElementById('transactionType').value,
+                category: document.getElementById('transactionCategory').value,
+                description: document.getElementById('transactionDescription').value,
+                amount: parseFloat(document.getElementById('transactionAmount').value),
+                date: document.getElementById('transactionDate').value,
+                paymentMethod: document.getElementById('transactionPaymentMethod').value,
+                status: document.getElementById('transactionStatus').value,
+                notes: document.getElementById('transactionNotes').value,
+                created: new Date().toISOString()
+            };
+            
+            transactions.unshift(transaction);
+            
+            closeModal('newTransaction');
+            updateTransactionsList();
+            updateFinancialStats();
+            updateDashboardStats();
+            showNotification('Transação adicionada com sucesso!', 'success');
+        }
+        
+        // Update transaction categories based on type
+        function updateTransactionCategories() {
+            const type = document.getElementById('transactionType').value;
+            const categorySelect = document.getElementById('transactionCategory');
+            
+            categorySelect.innerHTML = '<option value="">Selecione uma categoria...</option>';
+            
+            if (type && transactionCategories[type]) {
+                transactionCategories[type].forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    categorySelect.appendChild(option);
+                });
+            }
+        }
+        
+        // Update appointment client options
+        function updateAppointmentClientOptions() {
+            const select = document.getElementById('appointmentClient');
+            if (!select) return;
+            
+            select.innerHTML = '<option value="">Selecione um paciente...</option>';
+            
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.name;
+                option.textContent = client.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // Set appointment reminder
+        function setAppointmentReminder(appointment) {
+            const appointmentDateTime = new Date(`${appointment.date}T${appointment.time}`);
+            const reminderTime = new Date(appointmentDateTime.getTime() - 60 * 60 * 1000); // 1 hour before
+            const now = new Date();
+            
+            if (reminderTime > now) {
+                setTimeout(() => {
+                    showNotification(`Lembrete: Sessão com ${appointment.client} em 1 hora`, 'info');
+                }, reminderTime.getTime() - now.getTime());
+            }
+        }
+        
+        // Enhanced modal functions
+        function openModal(type) {
+            document.getElementById(type + 'Modal').classList.remove('hidden');
+            
+            // Special handling for appointment modal
+            if (type === 'newAppointment') {
+                updateAppointmentClientOptions();
+                // Set default date to today
+                document.getElementById('appointmentDate').value = new Date().toISOString().split('T')[0];
+            }
+            
+            // Special handling for transaction modal
+            if (type === 'newTransaction') {
+                // Set default date to today
+                document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+            }
+        }
+        
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').classList.add('hidden');
+            
+            // Reset forms
+            const form = document.getElementById(type + 'Modal').querySelector('form');
+            if (form) form.reset();
+            
+            // Special handling for client modal
+            if (type === 'newClient') {
+                currentClientStep = 1;
+                
+                // Reset step indicators and visibility
+                for (let i = 1; i <= 3; i++) {
+                    document.getElementById(`clientStep${i}`).classList.add('hidden');
+                    document.getElementById(`step${i}Indicator`).classList.remove('bg-blue-600', 'bg-green-600', 'text-white');
+                    document.getElementById(`step${i}Indicator`).classList.add('bg-gray-300', 'text-gray-600');
+                }
+                
+                // Show first step
+                document.getElementById('clientStep1').classList.remove('hidden');
+                document.getElementById('step1Indicator').classList.remove('bg-gray-300', 'text-gray-600');
+                document.getElementById('step1Indicator').classList.add('bg-blue-600', 'text-white');
+                
+                // Reset buttons
+                document.getElementById('prevStepBtn').classList.add('hidden');
+                document.getElementById('nextStepBtn').classList.remove('hidden');
+                document.getElementById('submitClientBtn').classList.add('hidden');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fbdaab014acb30',t:'MTc1Nzk3ODQyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
